@@ -1,0 +1,82 @@
+<div class="chat-container">
+  <!-- Header -->
+  <div class="chat-header">
+    <h2>💬 WebSocket Chat</h2>
+    <div class="header-controls">
+      <div class="connection-status" [class.connected]="isConnected">
+        <span class="status-dot"></span>
+        {{ isConnected ? 'In Chat' : 'Not in Chat' }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Username Section -->
+  <div class="username-section" *ngIf="!hasJoined">
+    <div class="username-card">
+      <h3>Welcome to Chat!</h3>
+      <p>Enter your name to start chatting</p>
+      <div class="input-group">
+        <input 
+          [(ngModel)]="username" 
+          placeholder="Your name" 
+          class="username-input"
+          maxlength="20"
+          autocomplete="off"
+          (keyup.enter)="joinChat()">
+        <button (click)="joinChat()" class="join-btn" [disabled]="!username?.trim()">
+          Join Chat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Section -->
+  <div class="chat-section" *ngIf="hasJoined">
+    <!-- Messages Area -->
+    <div class="messages-container">
+      <div class="messages" #messagesContainer>
+        <div 
+          *ngFor="let msg of messages" 
+          class="message"
+          [class.join-message]="msg.type === 'JOIN'"
+          [class.leave-message]="msg.type === 'LEAVE'"
+          [class.chat-message]="msg.type === 'CHAT'">
+          
+          <div *ngIf="msg.type === 'CHAT'" class="message-content">
+            <span class="sender">{{msg.sender}}</span>
+            <span class="content">{{msg.content}}</span>
+            <span class="timestamp">{{getCurrentTime()}}</span>
+          </div>
+          
+          <div *ngIf="msg.type === 'JOIN'" class="system-message join">
+            🟢 {{msg.sender}} joined the chat
+          </div>
+          
+          <div *ngIf="msg.type === 'LEAVE'" class="system-message leave">
+            🔴 {{msg.sender}} left the chat
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message Input -->
+    <div class="message-input-section">
+      <div class="input-group">
+        <input 
+          [(ngModel)]="newMessage" 
+          placeholder="Type your message..." 
+          class="message-input"
+          (keyup.enter)="sendMessage()"
+          maxlength="500">
+        <button (click)="sendMessage()" class="send-btn" [disabled]="!newMessage?.trim()">
+          <span class="send-icon">📤</span>
+          Send
+        </button>
+      </div>
+      <div class="user-info">
+        <span class="current-user">👤 {{username}}</span>
+        <button (click)="leaveChat()" class="leave-btn">Leave Chat</button>
+      </div>
+    </div>
+  </div>
+</div>
